@@ -101,6 +101,11 @@ namespace BTCPayServer.Plugins.BoltcardFactory.Controllers
                 (request.OnExisting is null && registration?.PullPaymentId is null))
             {
                 var req = app.GetSettings<CreatePullPaymentRequest>();
+                if (req.Amount <= 0.0m)
+                {
+                    ModelState.AddModelError(nameof(req.Amount), "The Boltcard factory amount must be more than zero. Save a positive amount in the factory settings before programming cards.");
+                    return this.CreateValidationError(ModelState);
+                }
                 var ppId = await _ppService.CreatePullPayment(store, req);
                 version = await _dbContextFactory.LinkBoltcardToPullPayment(ppId, issuerKey, request.UID, request.OnExisting);
                 keys = issuerKey.CreatePullPaymentCardKey(request.UID, version, ppId).DeriveBoltcardKeys(issuerKey);
